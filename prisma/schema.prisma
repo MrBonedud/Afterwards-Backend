@@ -1,0 +1,48 @@
+generator client {
+    provider = "prisma-client-js"
+}
+
+datasource db {
+    provider = "postgresql"
+}
+
+model User {
+    id           String        @id @default(cuid())
+    email        String        @unique
+    displayName  String?
+    password     String
+    createdAt    DateTime      @default(now())
+    albums       Album[]
+    participants Participant[]
+}
+
+model Album {
+    id           String        @id @default(cuid())
+    name         String?
+    createdAt    DateTime      @default(now())
+    expiresAt    DateTime
+    userId       String // Link to user
+    user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+    participants Participant[]
+    photos       Photo[]
+}
+
+model Participant {
+    id          Int      @id @default(autoincrement())
+    albumId     String
+    userId      String?
+    displayName String
+    joinedAt    DateTime @default(now())
+    album       Album    @relation(fields: [albumId], references: [id], onDelete: Cascade)
+    user        User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Photo {
+    id         String   @id @default(cuid())
+    albumId    String
+    filename   String
+    filePath   String
+    uploadedBy String?
+    uploadedAt DateTime @default(now())
+    album      Album    @relation(fields: [albumId], references: [id], onDelete: Cascade)
+}
